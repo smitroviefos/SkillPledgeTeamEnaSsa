@@ -98,6 +98,7 @@ namespace SkillPledgeTeamEnaSsa.Controllers
                     Deadline = p.Deadline,
                     Status = p.Status,
                     CreatedAt = p.CreatedAt,
+                    OwnerId = p.OwnerId,
                     OwnerName = p.Owner!.UserName ?? "",
                     Skills = p.SkillsNeeded.OrderBy(s => s.Name).Select(s => s.Name).ToList(),
                     Pledges = p.Pledges.OrderByDescending(pl => pl.CreatedAt).Select(pl => new PledgeItemViewModel
@@ -111,7 +112,44 @@ namespace SkillPledgeTeamEnaSsa.Controllers
                 .FirstOrDefaultAsync();
 
             if (project is null) return NotFound();
+            ViewData["CurrentUserId"] = userManager.GetUserId(User);
             return View(project);
         }
+
+        // Confirmation page; only the owner may delete
+        [Authorize]
+        public async Task<IActionResult> Delete(int? id)
+        {
+            if (id is null) return NotFound();
+
+            var project = await db.Projects
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == id);
+            if (project is null) return NotFound();
+            if (!IsOwner(project)) return Forbid();
+
+            var vm = new ProjectDeleteViewModel
+            {
+                Id = project.Id,
+                Title = project.Title,
+                PledgeCount = await db.Pledges.CountAsync(pl => pl.ProjectId == project.Id)
+            };
+            return View(vm);
+        }
+
+        // Pledges are removed by the database (cascade)
+        [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken, Authorize]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var project = await db.Projects.FindAsync(id);
+            if (project is null) return NotFound();
+            if (!IsOwner(project)) return Forbid();
+
+            db.Projects.Remove(project);
+            await db.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        private bool IsOwner(Project project) => project.OwnerId == userManager.GetUserId(User);
     }
 }

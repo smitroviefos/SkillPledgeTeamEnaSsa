@@ -1,0 +1,18 @@
+@model SkillPledgeTeamEnaSsa.ViewModels.ProjectDeleteViewModel
+@{
+    ViewData["Title"] = "Delete project";
+}
+
+<h1>Delete project</h1>
+
+<div class="alert alert-danger">
+    <p class="mb-1">Are you sure you want to delete <strong>@Model.Title</strong>?</p>
+    <p class="mb-0">
+        @(Model.PledgeCount == 1 ? "1 pledge" : $"{Model.PledgeCount} pledges") will be deleted too. This cannot be undone.
+    </p>
+</div>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary ms-2">Cancel</a>
+</form>

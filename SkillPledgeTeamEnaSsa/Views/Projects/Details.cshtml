@@ -55,3 +55,7 @@ else
 }
 
 <a asp-action="Index" class="btn btn-outline-secondary">Back to projects</a>
+@if (ViewData["CurrentUserId"] is string currentUserId && currentUserId == Model.OwnerId)
+{
+    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger ms-2">Delete</a>
+}
