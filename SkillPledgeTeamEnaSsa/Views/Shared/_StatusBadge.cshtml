@@ -1,0 +1,11 @@
+@model SkillPledgeTeamEnaSsa.Models.ProjectStatus
+@{
+    var css = Model switch
+    {
+        SkillPledgeTeamEnaSsa.Models.ProjectStatus.Open => "bg-success",
+        SkillPledgeTeamEnaSsa.Models.ProjectStatus.InProgress => "bg-warning text-dark",
+        _ => "bg-secondary"
+    };
+    var text = Model == SkillPledgeTeamEnaSsa.Models.ProjectStatus.InProgress ? "In progress" : Model.ToString();
+}
+<span class="badge @css">@text</span>
