@@ -3,7 +3,17 @@
     ViewData["Title"] = "Projects";
 }
 
-<h1 class="mb-4">Projects</h1>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Projects</h1>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-action="Create" class="btn btn-success">+ Post a project</a>
+    }
+    else
+    {
+        <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Url.Action("Create", "Projects")" class="btn btn-outline-primary">Log in to post a project</a>
+    }
+</div>
 
 @if (Model.Count == 0)
 {
