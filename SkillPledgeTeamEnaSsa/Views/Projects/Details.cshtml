@@ -1,0 +1,57 @@
+@model SkillPledgeTeamEnaSsa.ViewModels.ProjectDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Projects</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <h1 class="mb-0">@Model.Title</h1>
+    <partial name="_StatusBadge" model="Model.Status" />
+</div>
+
+<p class="lead">@Model.Description</p>
+
+<dl class="row">
+    <dt class="col-sm-3">Owner</dt>
+    <dd class="col-sm-9">@Model.OwnerName</dd>
+    <dt class="col-sm-3">Deadline</dt>
+    <dd class="col-sm-9">@Model.Deadline.ToString("yyyy-MM-dd")</dd>
+    <dt class="col-sm-3">Created</dt>
+    <dd class="col-sm-9">@Model.CreatedAt.ToString("yyyy-MM-dd")</dd>
+    <dt class="col-sm-3">Skills needed</dt>
+    <dd class="col-sm-9">
+        @foreach (var s in Model.Skills)
+        {
+            <span class="badge rounded-pill text-bg-light border me-1">@s</span>
+        }
+    </dd>
+</dl>
+
+<h2 class="h4 mt-4">Pledges</h2>
+@if (Model.Pledges.Count == 0)
+{
+    <p class="text-muted">No pledges yet.</p>
+}
+else
+{
+    <ul class="list-group mb-4">
+        @foreach (var pl in Model.Pledges)
+        {
+            <li class="list-group-item">
+                <strong>@pl.UserName</strong> offers <strong>@pl.Hours h</strong> of <em>@pl.SkillName</em>
+                @if (!string.IsNullOrWhiteSpace(pl.Message))
+                {
+                    <div class="text-muted small">@pl.Message</div>
+                }
+            </li>
+        }
+    </ul>
+}
+
+<a asp-action="Index" class="btn btn-outline-secondary">Back to projects</a>
